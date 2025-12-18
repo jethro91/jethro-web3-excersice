@@ -1,4 +1,8 @@
 /**
+ * This is jsDoc so other devs can easily understand what the function requires types and returns types
+ */
+
+/**
  * @param {string} walletAddress
  * @returns string
  */
