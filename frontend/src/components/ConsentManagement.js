@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import './ConsentManagement.css';
 import { apiService } from '../services/apiService';
 import { useWeb3 } from '../hooks/useWeb3';
+import { formatDateTime, formatWalletAddress } from '../utils/common.utils';
 
 const ConsentManagement = ({ account }) => {
   const { signMessage } = useWeb3();
@@ -15,54 +16,61 @@ const ConsentManagement = ({ account }) => {
     purpose: '',
   });
 
-  // TODO: Implement fetchConsents function
-  useEffect(() => {
-    const fetchConsents = async () => {
-      setLoading(true);
-      try {
-        // TODO: Call apiService.getConsents with appropriate filters
-        // TODO: Update consents state
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
+  
+  const fetchConsents = async (status) => {
+    setLoading(true);
+    try {
+      const reqStatus = status === 'all' ? null : status;
+      const getConsentsResp = await apiService.getConsents(null, reqStatus);
+      setConsents(getConsentsResp.consents);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    fetchConsents();
+  useEffect(() => {
+    fetchConsents(filterStatus);
   }, [filterStatus]);
 
-  // TODO: Implement createConsent function
-  // This should:
-  // 1. Sign a message using signMessage from useWeb3 hook
-  // 2. Call apiService.createConsent with the consent data and signature
-  // 3. Refresh the consents list
   const handleCreateConsent = async (e) => {
     e.preventDefault();
     if (!account) {
       alert('Please connect your wallet first');
       return;
     }
-
+    setLoading(true);
     try {
-      // TODO: Implement consent creation with signature
-      // 1. Create a message to sign (e.g., "I consent to: {purpose} for patient: {patientId}")
-      // 2. Sign the message using signMessage
-      // 3. Call apiService.createConsent with patientId, purpose, account, and signature
-      // 4. Refresh consents and reset form
+      const message = `I consent to: ${formData.purpose} for patient: ${formData.patientId}`;
+      const signature = await signMessage(message);
+      await apiService.createConsent({
+        patientId: formData.patientId,
+        purpose: formData.purpose,
+        walletAddress: account,
+        signature,
+      });
+
+      setShowCreateForm(false);
+      setFormData({ patientId: '', purpose: '' });
+      setFilterStatus('all');
     } catch (err) {
       alert('Failed to create consent: ' + err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
-  // TODO: Implement updateConsentStatus function
-  // This should update a consent's status (e.g., from pending to active)
-  const handleUpdateStatus = async (consentId, newStatus) => {
+
+ const handleUpdateStatus = async (consentId, newStatus) => {
+    setLoading(true);
     try {
-      // TODO: Call apiService.updateConsent to update the status
-      // TODO: Refresh consents list
+      await apiService.updateConsent(consentId, { status: newStatus });
+      await fetchConsents(filterStatus);
     } catch (err) {
       alert('Failed to update consent: ' + err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -70,6 +78,14 @@ const ConsentManagement = ({ account }) => {
     return (
       <div className="consent-management-container">
         <div className="loading">Loading consents...</div>
+      </div>
+    );
+  };
+
+  if (error) {
+    return (
+      <div className="consent-management-container">
+        <div className="error">Error: {error}</div>
       </div>
     );
   }
@@ -147,18 +163,62 @@ const ConsentManagement = ({ account }) => {
         >
           Pending
         </button>
+        {/* Added extra filters */}
+        <button 
+          className={filterStatus === 'refused' ? 'active' : ''} 
+          onClick={() => setFilterStatus('refused')}>
+          Refused
+        </button>
+        <button 
+          className={filterStatus === 'revoked' ? 'active' : ''} 
+          onClick={() => setFilterStatus('revoked')}>
+          Revoked
+        </button>
+        <button 
+          className={filterStatus === 'expired' ? 'active' : ''} 
+          onClick={() => setFilterStatus('expired')}>
+          Expired
+        </button>
       </div>
 
-      {/* TODO: Display consents list */}
       <div className="consents-list">
-        {/* Your implementation here */}
-        {/* Map through consents and display them */}
-        {/* Show: patientId, purpose, status, createdAt, blockchainTxHash */}
-        {/* Add buttons to update status for pending consents */}
-        <div className="placeholder">
-          <p>Consent list will be displayed here</p>
-          <p>Implement the consent list rendering</p>
-        </div>
+         {consents?.length > 0
+          && consents.map((consent) => (
+              <div key={consent.id} className="consent-card">
+                <div className="consent-header-info">
+                  <div className="consent-purpose">{consent.purpose}</div>
+                  <div className={`consent-status ${consent.status?.toLowerCase()}`}>{consent.status}</div>
+                </div>
+                <div className="consent-details">
+                  <div className="consent-detail-item">
+                    patientId: <strong>{consent.patientId}</strong>
+                  </div>
+                  <div className="consent-detail-item">createdAt: {formatDateTime(consent.createdAt)}</div>
+                  <div className="consent-detail-item">
+                    blockchainTxHash: <span className="consent-tx-hash">{formatWalletAddress(consent.patientId)}</span>
+                  </div>
+                </div>
+                <div class="consent-actions">
+                  {consent.status === 'pending' && (
+                    <>
+                      <button onClick={() => handleUpdateStatus(consent.id, 'refused')} class="action-btn reject">
+                        Reject
+                      </button>
+                      <button onClick={() => handleUpdateStatus(consent.id, 'active')} class="action-btn primary">
+                        Approve
+                      </button>
+                    </>
+                  )}
+
+                  {consent.status === 'active' && (
+                    <button onClick={() => handleUpdateStatus(consent.id, 'revoked')} class="action-btn revoked">
+                      Revoke
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))
+          }
       </div>
     </div>
   );

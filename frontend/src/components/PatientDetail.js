@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './PatientDetail.css';
 import { apiService } from '../services/apiService';
+import { formatDateTime, formatWalletAddress } from '../utils/common.utils';
 
 const PatientDetail = ({ patientId, onBack }) => {
   const [patient, setPatient] = useState(null);
@@ -8,15 +9,16 @@ const PatientDetail = ({ patientId, onBack }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // TODO: Implement fetchPatientData function
-  // This should fetch both patient details and their records
   useEffect(() => {
     const fetchPatientData = async () => {
       setLoading(true);
       try {
-        // TODO: Fetch patient data using apiService.getPatient(patientId)
-        // TODO: Fetch patient records using apiService.getPatientRecords(patientId)
-        // TODO: Update state with fetched data
+        const patientData = await apiService.getPatient(patientId);
+        const patientRecords = await apiService.getPatientRecords(patientId);
+        console.log(patientData);
+        console.log(patientRecords);
+        setPatient(patientData);
+        setRecords(patientRecords?.records || []);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -53,24 +55,75 @@ const PatientDetail = ({ patientId, onBack }) => {
       </div>
 
       <div className="patient-detail-content">
-        {/* TODO: Display patient information */}
-        {/* Show: name, email, dateOfBirth, gender, phone, address, walletAddress */}
         <div className="patient-info-section">
           <h2>Patient Information</h2>
-          {/* Your implementation here */}
-          <div className="placeholder">
-            <p>Display patient information here</p>
+           <div className="patient-info-grid">
+            <div className="info-item">
+              <div className="info-label">Name</div>
+              <div className="info-value"> {patient.name}</div>
+            </div>
+            <div className="info-item">
+              <div className="info-label">Email</div>
+              <div className="info-value"> {patient.email}</div>
+            </div>
+            <div className="info-item">
+              <div className="info-label">Date Of Birth</div>
+              <div className="info-value"> {patient.dateOfBirth}</div>
+            </div>
+            <div className="info-item">
+              <div className="info-label">Gender</div>
+              <div className="info-value"> {patient.gender}</div>
+            </div>
+            <div className="info-item">
+              <div className="info-label">Phone</div>
+              <div className="info-value">{patient.phone}</div>
+            </div>
+            <div className="info-item">
+              <div className="info-label">Address</div>
+              <div className="info-value">{patient.address}</div>
+            </div>
+            <div className="info-item">
+              <div className="info-label">walletAddress</div>
+              <div className="info-value wallet">{formatWalletAddress(patient.walletAddress)}</div>
+            </div>
           </div>
         </div>
 
-        {/* TODO: Display patient records */}
-        {/* Show list of medical records with: type, title, date, doctor, hospital, status */}
+
         <div className="patient-records-section">
           <h2>Medical Records ({records.length})</h2>
-          {/* Your implementation here */}
-          <div className="placeholder">
-            <p>Display medical records here</p>
-          </div>
+          {records?.length > 0 && records.map((r) => (
+                <div className="records-list">
+                  <div className="record.card">
+                    <div className="record-header">
+                      <h4 className="record-title">{r.title}</h4>
+                      <span className={`record-type ${r.type?.toLowerCase()}`}>{r.type}</span>
+                    </div>
+
+                    <div className="record-meta">
+                      <div className="record-meta-item header">
+                        <strong>Date</strong>
+                      </div>
+                      <div className="record-meta-item header">
+                        <strong>Doctor</strong>
+                      </div>
+                      <div className="record-meta-item header">
+                        <strong>Hospital</strong>
+                      </div>
+                      <div className="record-meta-item header">
+                        <strong>Status</strong>
+                      </div>
+                      <div className="record-meta-item">{formatDateTime(r.date)}</div>
+                      <div className="record-meta-item">{r.doctor}</div>
+                      <div className="record-meta-item">{r.hospital}</div>
+                      <div className="record-meta-item">
+                        <span className={`record-status ${r.status?.toLowerCase()}`}>{r.status}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))
+            }
         </div>
       </div>
     </div>

@@ -120,9 +120,28 @@
   margin-top: 2rem;
   padding-top: 2rem;
   border-top: 1px solid #e0e0e0;
+
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: stretch;
+  align-content: stretch;
 }
 
-.pagination button {
+.pagination-info {
+  color: #666;
+  font-size: 0.9rem;
+
+  display: block;
+  flex-grow: 0;
+  flex-shrink: 1;
+  flex-basis: auto;
+  align-self: auto;
+  order: 0;
+}
+
+.pagination-select {
   padding: 0.5rem 1rem;
   border: 1px solid #e0e0e0;
   background: white;
@@ -131,20 +150,38 @@
   transition: all 0.3s;
 }
 
-.pagination button:hover:not(:disabled) {
+.pages {
+  grid-column-start: 5;
+
+  display: block;
+  flex-grow: 0;
+  flex-shrink: 1;
+  flex-basis: auto;
+  order: 0;
+  justify-self: end;
+}
+
+.pages button {
+  padding: 0.5rem 1rem;
+  border: 1px solid #e0e0e0;
+  background: white;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s;
+  
+}
+
+.pages button:hover:not(:disabled) {
   border-color: #667eea;
   color: #667eea;
 }
 
-.pagination button:disabled {
+.pages button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.pagination-info {
-  color: #666;
-  font-size: 0.9rem;
-}
+
 
 @media (max-width: 768px) {
   .patient-list {
@@ -153,6 +190,10 @@
 
   .search-input {
     min-width: 100%;
+  }
+
+  .record-meta.header {
+    display: none;
   }
 }
 

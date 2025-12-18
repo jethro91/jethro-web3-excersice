@@ -1,6 +1,18 @@
+
+.loading, .error {
+  text-align: center;
+  padding: 3rem;
+  font-size: 1.1rem;
+}
+
+.error {
+  color: #d32f2f;
+}
+
 .consent-management-container {
   padding: 2rem;
 }
+
 
 .consent-header {
   display: flex;
@@ -186,6 +198,21 @@
   color: #f57c00;
 }
 
+.consent-status.refused {
+  background: #ff4081;
+  color: white;
+}
+
+.consent-status.revoked {
+  background: #f50000;
+  color: white;
+}
+
+.consent-status.expired {
+  background: #616161;
+  color: white;
+}
+
 .consent-details {
   display: flex;
   flex-direction: column;
@@ -251,6 +278,26 @@
 .action-btn.primary:hover {
   background: #5568d3;
 }
+
+.action-btn.reject {
+  background: #ff4081;
+  color: white;
+  border-color: #ff4081;
+}
+.action-btn.reject:hover {
+  background: #ff4080;
+}
+
+.action-btn.revoked {
+  background: #f50000;
+  color: white;
+  border-color: #f50000;
+}
+
+.action-btn.revoked:hover {
+  background: #f50800;
+}
+
 
 .loading {
   text-align: center;

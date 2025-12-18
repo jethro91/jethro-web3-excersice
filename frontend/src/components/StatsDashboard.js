@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import './StatsDashboard.css';
 import { apiService } from '../services/apiService';
 
+
 const StatsDashboard = () => {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -14,6 +15,8 @@ const StatsDashboard = () => {
       try {
         // TODO: Call apiService.getStats()
         // TODO: Update stats state
+        const getStatsResp = await apiService.getStats();
+        setStats(getStatsResp);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -44,14 +47,33 @@ const StatsDashboard = () => {
     <div className="stats-dashboard-container">
       <h2>Platform Statistics</h2>
       
-      {/* TODO: Display statistics in a nice grid layout */}
-      {/* Show: totalPatients, totalRecords, totalConsents, activeConsents, pendingConsents, totalTransactions */}
-      <div className="stats-grid">
-        {/* Your implementation here */}
-        <div className="placeholder">
-          <p>Statistics will be displayed here</p>
-          <p>Implement the statistics dashboard</p>
+       <div className="stats-grid">
+        <div className="stat-card">
+          <h3 className='stat-label'>Total Patients</h3>
+          <p className='stat-value'>{stats.totalPatients}</p>
         </div>
+        <div className="stat-card secondary">
+          <h3 className='stat-label'>Total Records</h3>
+          <p className='stat-value'>{stats.totalRecords}</p>
+        </div>
+        <div className="stat-card total-transactions">
+          <h3 className='stat-label'>Total Transactions</h3>
+          <p className='stat-value'>{stats.totalTransactions}</p>
+        </div>
+        <div className="stat-card total-consents">
+          <h3 className='stat-label'>Total Consents</h3>
+          <p className='stat-value'>{stats.totalConsents}</p>
+        </div>
+        <div className="stat-card pending-consents">
+          <h3 className='stat-label'>Pending Consents</h3>
+          <p className='stat-value'>{stats.pendingConsents}</p>
+        </div>
+        <div className="stat-card primary">
+          <h3 className='stat-label'>Active Consents</h3>
+          <p className='stat-value'>{stats.activeConsents}</p>
+        </div>
+       
+
       </div>
     </div>
   );

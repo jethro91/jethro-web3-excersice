@@ -1,19 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import './TransactionHistory.css';
 import { apiService } from '../services/apiService';
+import { formatDateTime } from '../utils/common.utils';
 
 const TransactionHistory = ({ account }) => {
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // TODO: Implement fetchTransactions function
   useEffect(() => {
     const fetchTransactions = async () => {
       setLoading(true);
       try {
-        // TODO: Call apiService.getTransactions with account address if available
-        // TODO: Update transactions state
+        const getTransactionsResp = await apiService.getTransactions(account);
+        setTransactions(getTransactionsResp.transactions);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -27,11 +27,6 @@ const TransactionHistory = ({ account }) => {
   const formatAddress = (address) => {
     if (!address) return '';
     return `${address.slice(0, 8)}...${address.slice(-6)}`;
-  };
-
-  const formatDate = (timestamp) => {
-    // TODO: Format the timestamp to a readable date
-    return timestamp;
   };
 
   if (loading) {
@@ -61,14 +56,23 @@ const TransactionHistory = ({ account }) => {
         )}
       </div>
 
-      {/* TODO: Display transactions list */}
-      {/* Show: type, from, to, amount, currency, status, timestamp, blockchainTxHash */}
       <div className="transactions-list">
-        {/* Your implementation here */}
-        <div className="placeholder">
-          <p>Transaction list will be displayed here</p>
-          <p>Implement the transaction list rendering</p>
-        </div>
+         {transactions?.length > 0 ? transactions.map((transaction) => (
+          <div key={transaction.id} className="transaction-item">
+            <div className="transaction-timestamp">{formatDateTime(transaction.timestamp)}</div>
+            <div className="transaction-type">{transaction.type}</div>
+            <div className="transaction-from">{formatAddress(transaction.from)}</div>
+            <div className="transaction-to">{formatAddress(transaction.to)}</div>
+            <div className="transaction-amount">{transaction.amount}</div>
+            <div className="transaction-currency">{transaction.currency}</div>
+            <div className="transaction-status">{transaction.status}</div>
+            <div className="transaction-blockchainTxHash">{transaction.blockchainTxHash}</div>
+          </div>
+        )) : (
+          <div className="placeholder">
+            <p>No transactions found</p>
+          </div>
+        )}
       </div>
     </div>
   );
